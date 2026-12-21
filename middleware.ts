@@ -6,8 +6,16 @@ function hasFileExtension(pathname: string) {
   return /\.[a-z0-9]+$/i.test(pathname);
 }
 
+const REDIRECT_TARGET = "https://blockmarket.eu";
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Esta web ya no se usa: todo el tráfico de páginas va a blockmarket.eu.
+  // Las rutas /api se mantienen para no romper webhooks (p. ej. Stripe).
+  if (!pathname.startsWith("/api") && !pathname.startsWith("/_next")) {
+    return NextResponse.redirect(REDIRECT_TARGET, 301);
+  }
 
   if (pathname.startsWith("/api") || pathname.startsWith("/_next") || hasFileExtension(pathname)) {
     return NextResponse.next();
